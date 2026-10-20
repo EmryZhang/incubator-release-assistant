@@ -40,6 +40,11 @@ release engine still executes Casbin Go RC workflows only**. Workbench source
 snapshots and mail drafts are explicitly separate from signed public RCs,
 community votes and actual email delivery.
 
+For the manual Rust/Cargo path, see the [release procedure](docs/release-rust-crates.md)
+and the completed [SQLx Adapter 1.9.0 case](docs/cases/sqlx-adapter-1.9.0.md).
+They cover approved-source promotion, partial registry failures, website deployment
+and announcement verification; they do not add executable Rust adapter support.
+
 ## Existing RC engine and reference skills
 
 Alongside the [IRA workbench Agent bridge](skills/ira-workbench/SKILL.md), this
