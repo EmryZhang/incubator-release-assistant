@@ -1,0 +1,13 @@
+组件,历史版本（仅参考）,本轮纳入,目标版本,仓库,渠道（上轮约定）,上版坐标,消费者检查建议,本次负责人,旧版升级命令和实包证据,权限和工作流证据,公开可披露的问题处置与复测,冻结提交及候选摘要,RC 与 SVN 或 ATR 修订,项目结果链接,IPMC 结果链接,正式 SVN 和下载验签,标签及工作流运行,包回读或仅源码验收,公告入口及队列,双列表归档,下一步及复查条件,最后确认时间与时区,精确版本和运行中任务,允许继续的动作与停止条件
+Go Casbin,3.12.0,待选,,https://github.com/apache/casbin,Go Proxy,github.com/casbin/casbin/v3,代理版本和来源 SHA、正式标签触发、干净模块授权测试，先复核求值依赖,,,,,,,,,,,,,,,,,
+Govaluate,1.11.0,待选,,https://github.com/apache/casbin-govaluate,Go Proxy,github.com/casbin/govaluate,核伪版本来源与正式标签，跑最低支持 Go，验证上层使用的实际提交,,,,,,,,,,,,,,,,,
+JCasbin,2.0.0,待选,,https://github.com/apache/casbin-jcasbin,Maven Central,org.apache.casbin:jcasbin,主包、sources、Javadoc、POM 与已关闭的 staging 比对，旧用户 matcher 和扩展函数回归,,,,,,,,,,,,,,,,,
+Casbin Rust,3.0.0,待选,,https://github.com/apache/casbin-rs,crates.io,casbin,核 crate 的 Cargo 元数据、许可证、README 与下载摘要，隔离消费者编译,,,,,,,,,,,,,,,,,
+Casbin.NET,2.21.4,待选,,https://github.com/apache/casbin-Casbin.NET,NuGet,Casbin.NET,核签名及有效载荷，用新缓存还原实包，跑授权测试，提前核密钥有效期,,,,,,,,,,,,,,,,,
+Casbin C++,1.68.0,待选,,https://github.com/apache/casbin-cpp,仅源码,不适用,核 tar、签名和 SHA-512，解包编译、迭代器回归，先确认本轮是否承诺其他渠道,,,,,,,,,,,,,,,,,
+Casbin Editor,1.101.0,待选,,https://github.com/apache/casbin-editor,仅源码,不适用,核归档范围、干净构建、生产打包及浏览器检查，另核当前公开核心依赖,,,,,,,,,,,,,,,,,
+Lua Casbin,1.47.0,待选,,https://github.com/apache/casbin-lua-casbin,LuaRocks,casbin 1.47.0-1,确认工具版本、JSON 和权限，比较 rockspec、src.rock、内含源码，空目录安装回归,,,,,,,,,,,,,,,,,
+Node-Casbin,5.52.1,待选,,https://github.com/apache/casbin-node-casbin,npm,casbin,CJS 与 ESM 实装、升级及允许拒绝，上传路径前缀 ./，核 dist-tag,,,,,,,,,,,,,,,,,
+Casbin.js,1.3.1,待选,,https://github.com/apache/casbin-casbin.js,npm,casbin.js,校验打包清单、浏览器构建、真实依赖版本和旧用户升级,,,,,,,,,,,,,,,,,
+PyCasbin,2.9.1,待选,,https://github.com/apache/casbin-pycasbin,PyPI,pycasbin,发行名与 import casbin 分开核，下载 wheel 和 sdist，干净环境测允许和拒绝,,,,,,,,,,,,,,,,,
+Casbin Elixir,1.14.1,待选,,https://github.com/apache/casbin-ex,Hex,casbin,核包版本和 OTP 应用 :casbin，SHA-256、Mix 实装和编译，确认是否限制首次运行,,,,,,,,,,,,,,,,,
