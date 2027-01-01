@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Regression checks for failures missed in release preparation; no network."""
 import tempfile
+import json
 from pathlib import Path
 import subprocess
 import sys
@@ -81,6 +82,56 @@ class MetadataRegression(unittest.TestCase):
         p=subprocess.run([sys.executable,str(Path(__file__).with_name('check_release_metadata.py')),'--source',str(self.root),'--ecosystem','maven','--apache-project','Apache Example','--expected-package','library','--expected-group','org.apache.example','--expected-repository','https://github.com/apache/example','--output',str(output)],capture_output=True)
         self.assertEqual(2,p.returncode)
         self.assertFalse(output.exists())
+
+    def package_fixture(self, ecosystem, name='apache-example-adapter'):
+        (self.root/'README.md').write_text(DISCLAIMER, encoding='utf-8')
+        if ecosystem == 'npm':
+            (self.root/'package.json').write_text(json.dumps({'name': name, 'license': 'Apache-2.0', 'description': 'Apache Example adapter', 'repository': {'url': 'https://github.com/apache/example.git'}, 'peerDependencies': {'apache-example': '^2.0.0'}}), encoding='utf-8')
+        else:
+            (self.root/'pyproject.toml').write_text('[project]\nname="'+name+'"\nlicense="Apache-2.0"\ndescription="Apache Example adapter"\nreadme="README.md"\n[project.urls]\nRepository="https://github.com/apache/example"\n', encoding='utf-8')
+            (self.root/'example_adapter').mkdir(exist_ok=True)
+            (self.root/'example_adapter/__init__.py').write_text('# import fixture\n', encoding='utf-8')
+        return dict(source=self.root, ecosystem=ecosystem, apache_project='Apache Example', expected_package='apache-example-adapter', expected_repository='https://github.com/apache/example', expected_library='example_adapter')
+
+    def test_npm_selected_name_and_peer(self):
+        self.assertTrue(inspect(**self.package_fixture('npm'), expected_peers={'apache-example':'^2.0.0'})['metadata_checks_pass'])
+
+    def test_npm_legacy_name_rejected_even_when_other_metadata_matches(self):
+        self.assertIn('INC-IDENTITY-PACKAGE', self.ids(inspect(**self.package_fixture('npm', 'legacy-adapter'))))
+
+    def test_npm_does_not_invent_universal_apache_prefix(self):
+        args=self.package_fixture('npm', 'legacy-adapter')
+        args['expected_package']='legacy-adapter'
+        self.assertTrue(inspect(**args)['metadata_checks_pass'])
+
+    def test_npm_legacy_core_peer_rejected(self):
+        args=self.package_fixture('npm')
+        self.change('package.json', 'apache-example":', 'legacy-core":')
+        self.assertIn('NPM-PEER-apache-example', self.ids(inspect(**args, expected_peers={'apache-example':'^2.0.0'})))
+
+    def test_python_rename_keeps_import_package(self):
+        self.assertTrue(inspect(**self.package_fixture('python'))['metadata_checks_pass'])
+
+    def test_python_legacy_distribution_rejected(self):
+        self.assertIn('INC-IDENTITY-PACKAGE', self.ids(inspect(**self.package_fixture('python', 'example-adapter'))))
+
+    def test_python_normalized_name_is_same_identity(self):
+        self.assertTrue(inspect(**self.package_fixture('python', 'Apache_Example.Adapter'))['metadata_checks_pass'])
+
+    def test_python_renamed_import_is_not_silently_accepted(self):
+        args=self.package_fixture('python')
+        (self.root/'example_adapter/__init__.py').unlink()
+        self.assertIn('INPUT-UNVERIFIED', self.ids(inspect(**args)))
+
+    def test_python_readme_escape_rejected(self):
+        args=self.package_fixture('python')
+        self.change('pyproject.toml', 'README.md', '../README.md')
+        self.assertIn('INPUT-UNVERIFIED', self.ids(inspect(**args)))
+
+    def test_npm_array_manifest_is_unverified(self):
+        args=self.package_fixture('npm')
+        (self.root/'package.json').write_text('[]', encoding='utf-8')
+        self.assertIn('INPUT-UNVERIFIED', self.ids(inspect(**args)))
 
 if __name__ == '__main__':
     unittest.main()

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Read-only Maven/Cargo metadata checks; not release or legal approval.
+"""Read-only Maven/Cargo/npm/Python metadata checks; not release or legal approval.
 
 Python 3.11+, standard library only. Expected identities are caller-supplied
 project decisions, not inferred universal namespace rules. No builds/network.
@@ -8,6 +8,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import re
 import sys
 import tomllib
 import xml.etree.ElementTree as ET
@@ -16,7 +17,8 @@ def normalized(text):
     return ' '.join(text.split())
 
 def inspect(source, ecosystem, apache_project, expected_package,
-            expected_repository, expected_group=None, expected_library=None):
+            expected_repository, expected_group=None, expected_library=None,
+            expected_peers=None):
     source = Path(source).resolve()
     findings, checks, hashes = [], [], {}
     def check(rule, path, condition, message):
@@ -68,12 +70,43 @@ def inspect(source, ecosystem, apache_project, expected_package,
             if not isinstance(readme, str):
                 raise ValueError('Cargo README must name a reviewable file')
             check('INC-DISCLAIMER-README', readme, bool(disclaimer) and disclaimer in normalized(read(readme)), 'Packaged README contains the full reviewed disclaimer.')
+        elif ecosystem in ('npm', 'python'):
+            filename = 'package.json' if ecosystem == 'npm' else 'pyproject.toml'
+            manifest = json.loads(read(filename)) if ecosystem == 'npm' else tomllib.loads(read(filename))
+            package = manifest if ecosystem == 'npm' else manifest.get('project', {})
+            if not isinstance(package, dict):
+                raise ValueError('Package metadata must be an object/table')
+            canonical = lambda value: re.sub(r'[-_.]+', '-', value).lower() if ecosystem == 'python' else value
+            name = package.get('name', '')
+            check('INC-IDENTITY-PACKAGE', filename, isinstance(name, str) and canonical(name) == canonical(expected_package), 'Package matches the caller-selected project identity; no universal prefix is imposed.')
+            license_value = package.get('license')
+            if isinstance(license_value, dict):
+                license_value = license_value.get('text')
+            check('PACKAGE-LICENSE', filename, license_value == 'Apache-2.0', 'First-party metadata declares Apache-2.0; legal obligations remain separate.')
+            check('PACKAGE-DESCRIPTION', filename, apache_project in str(package.get('description', '')), 'Description identifies the Apache project.')
+            repository = package.get('repository', '') if ecosystem == 'npm' else package.get('urls', {}).get('Repository', package.get('urls', {}).get('Home-page', ''))
+            if isinstance(repository, dict):
+                repository = repository.get('url', '')
+            check('PACKAGE-REPOSITORY', filename, str(repository).rstrip('/').removesuffix('.git') == expected_repository.rstrip('/').removesuffix('.git'), 'Repository metadata matches the selected project.')
+            readme = 'README.md' if ecosystem == 'npm' else package.get('readme', 'README.md')
+            if not isinstance(readme, str):
+                raise ValueError('README must name a reviewable file')
+            check('INC-DISCLAIMER-README', readme, bool(disclaimer) and disclaimer in normalized(read(readme)), 'README contains the full reviewed reference disclaimer.')
+            if ecosystem == 'python':
+                if not expected_library or not all(part.isidentifier() for part in expected_library.split('.')):
+                    raise ValueError('Python checks require --expected-library as an explicit import package')
+                read(expected_library.replace('.', '/') + '/__init__.py')
+                check('PYTHON-IMPORT-PACKAGE', filename, True, 'Selected import package is present; importability and distribution contents need consumer tests.')
+            elif expected_peers:
+                peers = package.get('peerDependencies', {})
+                for name, version in expected_peers.items():
+                    check('NPM-PEER-' + name, filename, peers.get(name) == version, 'Peer identity/range matches the caller-selected dependency arrangement; registry resolution is not checked.')
         else:
             raise ValueError('Unsupported ecosystem')
-    except (OSError, UnicodeError, ValueError, ET.ParseError) as error:
+    except (OSError, UnicodeError, ValueError, TypeError, AttributeError, ET.ParseError) as error:
         check('INPUT-UNVERIFIED', '.', False, str(error))
     return {'scope': 'source metadata only', 'ecosystem': ecosystem, 'source': str(source),
-            'expected': {'apache_project': apache_project, 'package': expected_package, 'group': expected_group, 'library': expected_library, 'repository': expected_repository},
+            'expected': {'apache_project': apache_project, 'package': expected_package, 'group': expected_group, 'library': expected_library, 'repository': expected_repository, 'peers': expected_peers},
             'files_sha256': hashes, 'checks': checks, 'findings': findings,
             'metadata_checks_pass': not findings,
             'limits': ['No approval, provenance or LICENSE/NOTICE completeness decision.',
@@ -84,15 +117,23 @@ def inspect(source, ecosystem, apache_project, expected_package,
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source', required=True, type=Path)
-    parser.add_argument('--ecosystem', required=True, choices=['maven','cargo'])
+    parser.add_argument('--ecosystem', required=True, choices=['maven','cargo','npm','python'])
     parser.add_argument('--apache-project', required=True)
     parser.add_argument('--expected-package', required=True)
     parser.add_argument('--expected-repository', required=True)
     parser.add_argument('--expected-group')
     parser.add_argument('--expected-library')
+    parser.add_argument('--expected-peer', action='append', default=[], metavar='NAME=RANGE')
     parser.add_argument('--output', type=Path)
     args = vars(parser.parse_args())
     output = args.pop('output')
+    peers = {}
+    for item in args.pop('expected_peer'):
+        name, separator, version = item.partition('=')
+        if not separator or not name or not version or name in peers or args['ecosystem'] != 'npm':
+            parser.error('--expected-peer requires unique NAME=RANGE values in npm mode')
+        peers[name] = version
+    args['expected_peers'] = peers
     if output and output.resolve().is_relative_to(args['source'].resolve()):
         parser.error('--output must be outside the inspected source directory')
     report = inspect(**args)

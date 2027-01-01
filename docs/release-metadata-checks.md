@@ -1,6 +1,6 @@
 # Source metadata checks
 
-This optional, read-only repository tool covers selected Maven and Cargo
+This optional, read-only repository tool covers selected Maven, Cargo, npm and Python
 metadata fields that were missed during release preparation. It complements
 the [official rule map](release-readiness.md#official-authority-and-common-rule-map)
 and required evidence record. It is not a release adapter or legal approval.
@@ -13,6 +13,8 @@ using the identity selected for this project/component. For example:
 ```text
 python scripts/check_release_metadata.py --source /review/jcasbin --ecosystem maven --apache-project "Apache Casbin" --expected-package jcasbin --expected-group org.apache.casbin --expected-repository https://github.com/apache/casbin-jcasbin --output /evidence/jcasbin-metadata.json
 python scripts/check_release_metadata.py --source /review/sqlx --ecosystem cargo --apache-project "Apache Casbin" --expected-package casbin-sqlx-adapter --expected-library sqlx_adapter --expected-repository https://github.com/apache/casbin-sqlx-adapter --output /evidence/sqlx-metadata.json
+python scripts/check_release_metadata.py --source /review/example --ecosystem npm --apache-project "Apache Example" --expected-package apache-example-adapter --expected-peer "apache-example=^2.0.0" --expected-repository https://github.com/apache/example --output /evidence/npm-metadata.json
+python scripts/check_release_metadata.py --source /review/example --ecosystem python --apache-project "Apache Example" --expected-package apache-example-adapter --expected-library example_adapter --expected-repository https://github.com/apache/example --output /evidence/python-metadata.json
 ```
 
 These names illustrate project-specific inputs, not defaults imposed on other
@@ -31,6 +33,13 @@ the source merely to satisfy this intentionally limited reader.
 | Shared | Nonempty LICENSE, NOTICE and reference DISCLAIMER exist |
 | Maven source POM | Selected groupId/artifactId, complete reference disclaimer in description, Apache project developer entry, Apache-2.0 license URL, expected SCM URL |
 | Cargo library | Selected package name, effective library target name, Apache-2.0 metadata, expected repository and full reference disclaimer in the packaged README |
+| npm | Selected exact package name, Apache project description, license/repository, README disclaimer and optional explicit peer identity/range |
+| Python project table | Normalized selected distribution name, Apache project description, license/repository, README disclaimer and presence of the separately selected import package |
+
+Python mode currently requires a string README, a static project table and an
+import package with `__init__.py`; dynamic/namespace/src-layout metadata needs
+separate review. npm peer comparisons inspect the manifest, not installed
+dependencies. Neither mode proves an alias is compatible or a new name exists.
 
 The reference disclaimer must first be reviewed against current Incubator
 policy: copying an incorrect disclaimer consistently is not compliance. Legal
