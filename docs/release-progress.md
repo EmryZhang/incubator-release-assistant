@@ -1,5 +1,20 @@
 # Release progress
 
+## Casbin core batch closeout (2027-01-01)
+
+Twelve components delivered ASF source releases. Ten also delivered packages.
+C++ and Editor completed their agreed source-only scope. One announcement covered
+eight components and ATR sent four individual notices for the remaining releases.
+Both lists carry all five announcements. Do not resend or republish from an
+older checkpoint. Earlier candidates and support for old release lines require
+separate review. See the [Chinese retrospective](cases/casbin-core-batch.md),
+the [repeatable workflow](release-preparation.md#run-a-release-across-several-repositories)
+and the [per-channel record](release-readiness-record.md#batch-publication-and-closeout).
+
+The batch used manual and upstream project workflows. The completion counts
+describe upstream delivery. IRA's executable release adapter still covers Go
+Casbin only. Dated preparation entries below retain their original scope.
+
 > JCasbin replacement preparation resumed (2026-10-11): RC2 was cancelled on general@ on October 10; its historical PPMC result and votes do not approve a replacement. The reviewed upstream remains `6c83cac9a22b930fff94836d87af8c91adfbb8fd`; no replacement RC or final release has been created. Missing Maven review staging, unverified Casbin Nexus profile/permissions and the exact JDK 8 Javadoc-resource disposition remain open. Apply the [Maven staging checklist](release-maven-staging.md) and refreshed readiness record before advancing. [Public cancellation](https://lists.apache.org/thread/4cjsgl0qp14d0sb552xlvd1qnjq7dj47). Older JCasbin carry-over/window claims below are historical. Other paused release preparation remains paused.
 
 > Latest execution checkpoint (2026-10-09): preparation stopped at the user's request. TypeORM 1.10.1, async SQLAlchemy 1.18.0 and node-casbin 5.52.0 remain incomplete local candidates, with JDBC bypassed for this batch. The [paused urgent-release record](../../docs/release-preflight/2026-10-09/urgent/README.md) preserves findings, exact source snapshots, patches and two verified GitHub status replies. No preparation PR, release tag, publication or background continuation was created. Older preparation checkpoints below do not establish readiness for these candidates.

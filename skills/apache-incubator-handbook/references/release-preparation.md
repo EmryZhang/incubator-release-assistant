@@ -5,6 +5,11 @@ before requesting upstream review. Use at most one preparation PR; use none
 when the reviewed source already needs no changes. This is the Agent workflow,
 not a new executable adapter or a server-enforced PR limit.
 
+When several repositories share a release window, start the
+[component and channel checks](#run-a-release-across-several-repositories)
+before opening preparation PRs. Record each registry identity and owner while
+there is still time to resolve an access or upgrade problem.
+
 ## Complete authorized work in one conversation
 
 The user should be able to request a release once and have the Agent carry the
@@ -202,6 +207,114 @@ same-PR repairs do not add confirmation prompts. When a distinct action still
 requires authorization, prepare the exact reviewable action first and explain
 the applicable requirement. Separate signing/staging commands and their exact
 engine confirmations remain; they do not imply approval for each test.
+
+## Run a release across several repositories
+
+Use one row per component in the [readiness record](release-readiness-record.md#batch-publication-and-closeout).
+Start with one sentence per component: "A user who installed **X** from **Y**
+will upgrade with **Z**; **owner** can publish it; **consumer test** will prove it."
+Record source-only delivery explicitly. A batch is a way to share work. Each
+component still needs its own evidence, vote decision and publication result.
+These are manual coordination steps for the release manager and Agent. Check
+adapter support before proposing IRA commands.
+
+### Before freezing the source
+
+1. **Start at the user's last working install.** Fetch the previous public package.
+   Compare its registry, exact name, namespace, tag, version, imports and dependency
+   graph with the candidate manifest and packed metadata. Prefer continuity. A move
+   to Apache or missing upload access alone does not justify renaming. Escalate a
+   real migration with a clean upgrade test, rollback limits and release notes.
+   Prove a breaking API change against an old consumer before selecting a version.
+2. **Map access early.** Record who can merge, approve CI, sign, stage, promote,
+   create the final tag and publish to the existing registry entry. Check the
+   actual workflow file, allowed ref, environment, runner/tool versions, token
+   lifetime and package scope. For trusted publishing, match repository owner,
+   repository, workflow filename and environment on both sides; check OIDC
+   permission and environment protections. A dry run can skip authentication.
+   Record what remains untested. Give each owner the exact missing setting and
+   a link, never a request to send credentials. Continue independent reviews.
+3. **Rehearse the exact route without publishing.** Check what pushing a tag or
+   creating a GitHub release triggers. Keep RC and formal triggers separate.
+   Inspect the packed file list and metadata and test install/upgrade in clean
+   consumers. Run the release job's directory layout and tools, including a
+   Linux checksum check. Never publish a test version to claim a name.
+   Record who owns each irreversible action and which automatic side effects
+   it includes, particularly SVN publication, registry uploads and mail.
+
+### From candidate to public downloads
+
+- Freeze the reviewed merge commit. Keep the RC, ATR revision or SVN revision,
+  signed source, checksums and applicable binary review repository together.
+  Finish the legal, provenance, issue and independent extracted-build checks
+  in the readiness standard. Use the
+  [voting rules](release-readiness.md#concurrent-or-multi-component-votes)
+  and record each ballot separately. Agree grouping with reviewers before
+  opening. Prefer an individual thread for each independently replaceable RC
+  when the two lists or tools cannot represent the same motions reliably.
+- If a thread is cancelled, record the cancellation and open fresh votes.
+  Preserve an unchanged RC only after matching all voted files. A changed
+  candidate requires a new RC, refreshed affected checks and fresh approvals.
+  If package metadata in approved source must change after publication, keep
+  that release intact and propose a new version. Do not rename on upload.
+- Before promotion, reconcile each result, public thread and tool state. With
+  ATR, check both resolutions, automatic publishing, target path and pending
+  tasks. Choose one publisher. If SVN already contains the expected files,
+  compare them first. Stop on any mismatch. Promote only approved originals.
+  Check public downloads, signatures and hashes again after propagation.
+
+### Recover a stalled channel
+
+First query the exact version, tag target, registry and running jobs. A timeout
+or a missing GitHub release may follow a successful upload. If the package is
+present, verify it and resume only missing downstream steps. On a digest conflict,
+stop and investigate. If absent, distinguish a build failure from a registry
+rejection. Fix the failing layer, recheck the reviewed artifact and rerun only
+the permitted steps. Respect first-attempt-only guards. A new workflow run
+may use an updated workflow revision while fetching the frozen source by
+commit and verifying its digest. Record both revisions. Reassess any change
+that could affect approved files. Never move a tag or overwrite a version.
+
+For each promised channel, fetch that exact public version and verify contents,
+origin and a clean consumer. Compare like artifacts: a registry may add a
+repository signature. Document the transformation and verify the payload.
+For source-only items verify the public source and its agreed tests.
+
+### Decide what to repeat
+
+| Observation | Action |
+| --- | --- |
+| Verification fails before upload | Reproduce it in the unpacked tree with the runner's tools. Repair the workflow if only the runner changed the result. If the voted source is wrong, replace the candidate under the readiness rules. |
+| A registry owner is needed | Give the owner the existing project URL, exact publisher fields, one requested change and the read-only recheck. Do not ask the user to forward a token. |
+| The public version appears between attempts | Cancel an unneeded retry if authorized. Compare the existing public package with the reviewed distribution before touching tags, attachments or downstream jobs. |
+| A tool shows preview while the source is live | Verify the exact SVN revision and downloads. Check the publication and announcement queues separately. Avoid repeating either action based on the phase alone. |
+
+### Announce once and close
+
+Check the live project download page, archive links, propagation interval and
+incubation text. Include a short project description, versions and an ASF
+project download link. Wait at least one hour after upload before updating
+the download page and sending the notice. Verify sender, recipients and plain-text layout.
+Assign one sender per announcement. Check the queue, Sent and public archives
+first. In ATR, inspect Finish and the actual form. A queued notice can send
+automatically. Submitting Announce sends mail. For a combined external
+notice, first establish how each record will close without a duplicate send.
+After submission verify each version's
+status and each intended list separately. A missing archive entry calls for
+a delivery or moderation check before considering a retry.
+
+Keep cleanup separate from publication. Protect staged candidates. After formal
+publication, identify completed or superseded RCs using vote history and
+verified release copies. For an authorized cleanup, list the exact paths and
+contents at a fixed revision. Stop on unexpected changes. Compare the actual
+commit with the allowlist and verify retained files.
+For old official versions, check maintained branches,
+archived bytes and download links separately. Never sweep a shared directory.
+
+See [ASF release policy](https://www.apache.org/legal/release-policy.html),
+[Incubation Policy](https://incubator.apache.org/policy/incubation.html) and
+[ATR Finish](https://releases.apache.org/docs/finish-phase). Recheck current
+project rules and the deployed service before acting.
 
 ## GitHub workflow approval is a separate policy
 

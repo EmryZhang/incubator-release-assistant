@@ -198,6 +198,28 @@ email arrangement. Do not sum PPMC and IPMC votes or different components.
 - For combined mail: independent motions, withdrawal/replacement rules and project process:
 - Ambiguous votes awaiting clarification; corrections, cancellation or replacement RC:
 
+### Batch publication and closeout
+
+Copy the rows per component into local evidence. Use one additional channel row
+per destination. Keep the vote table above. Link immutable evidence instead of
+copying secrets. Leave unavailable evidence pending, with a responsible person,
+the smallest action needed and the check to resume. See the
+[batch workflow](release-preparation.md#run-a-release-across-several-repositories).
+
+| Component / version / RC | Evidence to fill | State / evidence / next action |
+| --- | --- | --- |
+| Consumer identity before freeze | Last public install, intended install and import, packed identity, dependency order, compatibility decision and clean upgrade | pending |
+| Channel before freeze | Registry and coordinate or source-only rationale, owner, actual permission evidence, CI trigger and environment, dry-run scope and remaining live check | pending |
+| Approval | Frozen commit, source hashes, signed inventory, revision, both applicable result links, review conditions resolved | pending |
+| Promotion | Single publisher, automatic actions enabled/disabled, SVN destination and revision, signed public downloads verified at time | pending |
+| Channel after approval | Final tag target and workflow revision/run, exact public version, downloaded digest or provenance comparison, fresh consumer result | pending |
+| Announcement | Project page and time, sender/tool, queue, recipients, one Message-ID per notice, list archives, final tool state | pending |
+| Cleanup | Eligible RC paths, protected revisions, authorization, actual diff and retained files, deferred versions and owner | pending |
+
+Count coverage by component. A shared announcement may satisfy several rows.
+For a replaced candidate keep its old rows with the disposition and a link
+to the successor. When resuming, query the destination before any retry.
+
 ### Handoff summary
 
 - What actually passed:
